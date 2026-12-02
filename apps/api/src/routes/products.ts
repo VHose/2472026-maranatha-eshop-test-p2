@@ -5,7 +5,7 @@ import { drizzle } from "drizzle-orm/mysql2";
 import * as schema from "../db/schema";
 import type { Env } from "../env";
 
-export type AppDeps = { pool: Pool; env: Env };
+export type AppDeps = { pool: Pool; env: Env; generateCode?: () => string };
 
 export function productRoutes(deps: AppDeps): Hono {
   const db = drizzle(deps.pool, { schema, mode: "default" });

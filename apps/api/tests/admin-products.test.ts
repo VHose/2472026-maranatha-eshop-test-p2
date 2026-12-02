@@ -183,4 +183,63 @@ describe("POST /api/admin/uploads/presign", () => {
     expect(policy).toContain("image/png");
     expect(body.publicUrl).toMatch(/^http:\/\/localhost:9000\/maranatha\/products\/[a-f0-9-]{36}-kaos\.png$/);
   });
+    test("update produk aktif tampil di list dan detail publik dengan nilai baru, lalu arsip menghilangkannya", async () => {
+    const app = buildApp({ pool, env, uploads: createS3Presigner(env) });
+    const created = (await (
+      await app.request("/api/admin/products", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({
+          name: "Produk Awal",
+          description: "Deskripsi awal",
+          price: 50000,
+          stock: 10,
+          imageUrl: "https://images.unsplash.com/photo-111?w=800",
+        }),
+      })
+    ).json()) as { id: number };
+
+    // update tanpa menonaktifkan
+    const patchRes = await app.request(`/api/admin/products/${created.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({
+        name: "Produk Terbarui",
+        description: "Deskripsi baru",
+        price: 75000,
+        stock: 20,
+      }),
+    });
+    expect(patchRes.status).toBe(200);
+
+    const publicList = (await (await app.request("/api/products")).json()) as {
+      items: { id: number; name: string; description: string; price: number; stock: number }[];
+    };
+    const found = publicList.items.find((p) => p.id === created.id);
+    expect(found).toBeDefined();
+    expect(found!.name).toBe("Produk Terbarui");
+    expect(found!.description).toBe("Deskripsi baru");
+    expect(found!.price).toBe(75000);
+    expect(found!.stock).toBe(20);
+
+    const detailRes = await app.request(`/api/products/${created.id}`);
+    expect(detailRes.status).toBe(200);
+    const detail = (await detailRes.json()) as { name: string; price: number };
+    expect(detail.name).toBe("Produk Terbarui");
+    expect(detail.price).toBe(75000);
+
+    // arsipkan -> hilang dari list & detail publik
+    const archiveRes = await app.request(`/api/admin/products/${created.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ isActive: false }),
+    });
+    expect(archiveRes.status).toBe(200);
+
+    const publicAfter = (await (await app.request("/api/products")).json()) as {
+      items: { id: number }[];
+    };
+    expect(publicAfter.items.some((p) => p.id === created.id)).toBe(false);
+    expect((await app.request(`/api/products/${created.id}`)).status).toBe(404);
+  });
 });

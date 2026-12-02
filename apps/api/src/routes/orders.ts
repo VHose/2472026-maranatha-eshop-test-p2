@@ -65,7 +65,7 @@ export function orderRoutes(deps: AppDeps): Hono {
         const [result] = await db
           .insert(schema.orders)
           .values({
-            code: generateOrderCode(),
+            code: (deps.generateCode ?? generateOrderCode)(),
             memberId: memberId ?? null,
             customerName: input.customerName,
             customerEmail: input.customerEmail,
@@ -91,11 +91,16 @@ export function orderRoutes(deps: AppDeps): Hono {
           .where(eq(schema.orders.id, orderId))
           .limit(1);
         return c.json({ code: row?.code }, 201);
-      } catch (e) {
-        const msg = String(e);
-        if (msg.includes("ER_DUP_ENTRY") && attempt < 2) continue; // kode tabrakan, coba lagi
-        throw e;
-      }
+       } catch (e) {
+          const msg = String(e);
+          const errCode =
+            (e as { cause?: { code?: string }; code?: string })?.cause?.code ??
+            (e as { code?: string })?.code;
+          if ((errCode === "ER_DUP_ENTRY" || msg.includes("ER_DUP_ENTRY")) && attempt < 2) {
+            continue; 
+          }
+          throw e;
+        }
     }
     return c.json({ error: "INTERNAL" }, 500);
   });

@@ -203,4 +203,31 @@ describe("GET /api/admin/orders", () => {
       expect(typeof o.customerPhone).toBe("string");
     }
   });
+    test("detail dan list order admin mengembalikan createdAt dan paidAt sebagai ISO string", async () => {
+    const app = buildApp({ pool, env });
+    const [products] = await pool.query<ProductRow[]>("SELECT id, stock FROM products LIMIT 1");
+    const orderId = await insertOrder(products[0]!.id, 1, "Kaos ISO", 85000);
+
+    const beforeRes = await app.request(`/api/admin/orders/${orderId}`, {
+      headers: { cookie },
+    });
+    expect(beforeRes.status).toBe(200);
+    const before = (await beforeRes.json()) as { createdAt: string; paidAt: string | null };
+    expect(new Date(before.createdAt).toISOString()).toBe(before.createdAt);
+    expect(before.paidAt).toBeNull();
+
+    await app.request(`/api/admin/orders/${orderId}/approve`, {
+      method: "POST",
+      headers: { cookie },
+    });
+
+    const afterRes = await app.request(`/api/admin/orders/${orderId}`, {
+      headers: { cookie },
+    });
+    expect(afterRes.status).toBe(200);
+    const after = (await afterRes.json()) as { createdAt: string; paidAt: string | null };
+    expect(new Date(after.createdAt).toISOString()).toBe(after.createdAt);
+    expect(typeof after.paidAt).toBe("string");
+    expect(new Date(after.paidAt!).toISOString()).toBe(after.paidAt!);
+  });
 });
