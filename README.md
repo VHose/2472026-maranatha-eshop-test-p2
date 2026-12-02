@@ -69,13 +69,20 @@ docs/            Spesifikasi desain & rencana implementasi
 Panduan detail untuk kontributor ada di [AGENTS.md](AGENTS.md).
 Daftar tugas latihan (testing & CI/CD) ada di [TASK_FOR_YOU.md](TASK_FOR_YOU.md).
 
-## Menjalankan Test API
+## Menjalankan Test
 
-Test butuh database MySQL kedua (port `3308`), sudah disiapkan di docker-compose:
+Panduan lengkap mengenai peta test, cara menjalankan unit/integration/E2E test, konvensi, kontrak error API, dan troubleshooting tersedia di [docs/testing.md](docs/testing.md).
 
 ```bash
+# Unit + integration test API (butuh mysql-test di port 3308)
 docker compose up -d mysql-test
 cd apps/api && bun test
+
+# Typecheck API + Web
+bun run typecheck
+
+# E2E test Web dengan Playwright (butuh mysql di port 3306 yang sudah migrate + seed)
+cd apps/web && bunx playwright test
 ```
 
 ## Deploy dengan Docker (opsional)

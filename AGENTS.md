@@ -92,11 +92,13 @@ browser ──/api/*──▶ SvelteKit (Vite dev proxy or hooks.server.ts rever
 - **Bun is the required runtime** (`engines.bun >=1.1`), for dev, tests, and Docker (`oven/bun:1`); SvelteKit uses adapter-bun (SSR server `apps/web/build/index.js`).
 - **Single package manager**: Bun only; keep `bun.lock` committed (Docker installs use `--frozen-lockfile`).
 - `apps/web/.npmrc` has `engine-strict=true`. Dockerfiles copy `package.json` files + `bun.lock` before installing, then copy sources — preserve that layer order.
-- No CI config in repo; verification is local tests + `scripts/smoke.sh`.
+- CI runs via `.github/workflows/ci.yml` (`api`, `e2e`, `docker`); local verification is `bun run typecheck`, `bun test`, Playwright, and `scripts/smoke.sh`.
 
 ## Testing & QA
 
-- Framework: `bun:test` (`apps/api/tests/`, ~8 files); run `cd apps/api && bun test`. The root `bun run test` runs `bun test apps/api/tests` but `runMigrations()` resolves `./drizzle` from cwd, so **run tests from `apps/api`** to avoid a missing-migrations failure.
-- Tests hit **real MySQL** (`mysql-test` container, DSN hardcoded `mysql://root:root@localhost:3308/maranatha_test` in `tests/setup.ts`): full migrations + seed on `beforeAll`, `resetToSeed()` (`DELETE` + re-seed) between state-sensitive cases. No coverage tooling, no Playwright/E2E in-repo (only `scripts/smoke.sh`).
+See [docs/testing.md](docs/testing.md) for the full testing map, error contract list, Playwright E2E guide, and troubleshooting.
+
+- Framework: `bun:test` (`apps/api/tests/`, unit tests in `apps/api/tests/unit/`); run `cd apps/api && bun test`. The root `bun run test` runs `bun test apps/api/tests` but `runMigrations()` resolves `./drizzle` from cwd, so **run tests from `apps/api`** to avoid a missing-migrations failure.
+- Tests hit **real MySQL** (`mysql-test` container, DSN hardcoded `mysql://root:root@localhost:3308/maranatha_test` in `tests/setup.ts`): full migrations + seed on `beforeAll`, `resetToSeed()` (`DELETE` + re-seed) between state-sensitive cases. Web E2E uses Playwright (`apps/web/e2e/`).
 - Pattern: `buildApp({...}).request(path, init)` — add new API tests this way, asserting exact `{ error: "CODE" }` bodies and cookie behavior.
-- Run `bun run check --filter web` (svelte-check) after touching web code; no equivalent exists for API — rely on editor diagnostics or `tsc --noEmit -p apps/api` if needed.
+- Run `bun run typecheck` from root (runs `tsc --noEmit` for API and `svelte-check` for Web), or `bun run --filter web check` / `bun run --filter api typecheck` individually.

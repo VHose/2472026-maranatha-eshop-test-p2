@@ -59,8 +59,8 @@ Aturan main: **tetap pakai pola yang ada** — `buildApp({ pool, env, uploads })
 
 Web belum punya test. Buat dengan **Playwright**:
 
-- [ ] `bunx playwright install` + `apps/web/playwright.config.ts` (`webServer`: jalankan `bun run dev`, baseURL `http://localhost:5173`)
-- [ ] `apps/web/e2e/` — skenario minimal (klik, tidak assert internal):
+- [X] `bunx playwright install` + `apps/web/playwright.config.ts` (`webServer`: jalankan `bun run dev`, baseURL `http://localhost:5173`)
+- [X] `apps/web/e2e/` — skenario minimal (klik, tidak assert internal):
   - home & halaman produk menampilkan kartu produk (SSR)
   - tambah ke cart → badge bertambah → qty tersimpan setelah reload (localStorage)
   - checkout order → redirect ke `/order/:code` → status `pending` + instruksi transfer
@@ -71,10 +71,10 @@ Playwright butuh api+web+mysql jalan; di CI nanti dinyalakan sebagai service (li
 
 ### 1d. Definisi selesai
 
-- [ ] `cd apps/api && bun test` hijau (unit + integration)
-- [ ] `bunx playwright test` hijau di `apps/web`
-- [ ] `bun run check --filter web` (svelte-check) tanpa error
-- [ ] Waktu total suite unit+integration < 30 detik (kalau lambat, kurangi `resetToSeed` yang dipanggil berlebihan)
+- [X] `cd apps/api && bun test` hijau (unit + integration)
+- [X] `bunx playwright test` hijau di `apps/web`
+- [X] `bun run check --filter web` (svelte-check) tanpa error
+- [X] Waktu total suite unit+integration < 30 detik (kalau lambat, kurangi `resetToSeed` yang dipanggil berlebihan)
 
 ---
 
@@ -102,25 +102,25 @@ jobs:
       - run: cd apps/api && bun test
 ```
 
-- [ ] Tambahkan step typecheck: `bunx tsc --noEmit -p apps/api` (belum ada script-nya — tambahkan `typecheck` di `apps/api/package.json` dan root)
-- [ ] Job yang sama juga jalankan `bun run check --filter web` (svelte-check) atau pisah job `web`
-- [ ] Cache: `actions/setup-bun` + cache `~/.bun/install/cache`
+- [X] Tambahkan step typecheck: `bunx tsc --noEmit -p apps/api` (belum ada script-nya — tambahkan `typecheck` di `apps/api/package.json` dan root)
+- [X] Job yang sama juga jalankan `bun run check --filter web` (svelte-check) atau pisah job `web`
+- [X] Cache: `actions/setup-bun` + cache `~/.bun/install/cache`
 
 ### 2b. E2E Playwright (job terpisah)
 
-- [ ] Job `e2e`: nyalakan mysql (service), jalankan `bun run db:migrate && db:seed`, jalankan `bun run dev` di background (atau pakai `webServer` config Playwright), `bunx playwright test`
-- [ ] Upload artifact screenshot/trace saat gagal (`actions/upload-artifact`, `if: failure()`)
+- [X] Job `e2e`: nyalakan mysql (service), jalankan `bun run db:migrate && db:seed`, jalankan `bun run dev` di background (atau pakai `webServer` config Playwright), `bunx playwright test`
+- [X] Upload artifact screenshot/trace saat gagal (`actions/upload-artifact`, `if: failure()`)
 
 ### 2c. CD (opsional, tingkat lanjut)
 
-- [ ] Build & push image Docker ke GHCR saat push ke `main`: build `apps/api/Dockerfile` dan `apps/web/Dockerfile` (tag: `sha` + `latest`)
-- [ ] (Jika ada server) deploy via SSH atau dokumentasikan `docker compose --profile deploy up -d` sebagai langkah manual
-- [ ] Badge status CI di README
+- [X] Build & push image Docker ke GHCR saat push ke `main`: build `apps/api/Dockerfile` dan `apps/web/Dockerfile` (tag: `sha` + `latest`)
+- [X] (Jika ada server) deploy via SSH atau dokumentasikan `docker compose --profile deploy up -d` sebagai langkah manual
+- [X] Badge status CI di README
 
 ### Definisi selesai
 
-- [ ] PR apa pun memicu CI hijau tanpa setup manual
-- [ ] CI gagal jelas (langkah mana yang merah) dan cepat (< 5 menit total)
+- [X] PR apa pun memicu CI hijau tanpa setup manual
+- [X] CI gagal jelas (langkah mana yang merah) dan cepat (< 5 menit total)
 
 ---
 
@@ -128,18 +128,18 @@ jobs:
 
 Buat `docs/testing.md` (Bahasa Indonesia, konsisten dengan repo):
 
-- [ ] **Peta test**: tabel file test → apa yang diuji → jenis (unit/integration/E2E) → kebutuhan (DB? jaringan?)
-- [ ] **Cara menjalankan**: per jenis (`bun test`, filter file, `bunx playwright test`), prasyarat (`docker compose up -d mysql-test`), variabel env yang relevan (`DATABASE_URL_TEST`, port `3308`)
-- [ ] **Cara menulis test baru**: pola `buildApp` + `app.request`, `resetToSeed`, forging token — salin contoh dari `tests/admin-auth.test.ts`; pola Playwright dari `apps/web/e2e/`
-- [ ] **Konvensi penamaan & struktur**: `tests/unit/*.test.ts` vs `tests/*.test.ts`, `*.spec.ts` untuk Playwright
-- [ ] **Kontrak error**: daftar kode error (`VALIDATION`, `OUT_OF_STOCK`, dst.) + bentuk `{ error: "CODE" }` yang harus di-assert persis
-- [ ] **Pemecahan masalah umum**: `ER_ACCESS_DENIED`, migrasi tidak ditemukan (jalankan dari `apps/api`), port 3308 bentrok, test flaky
-- [ ] Tautkan `docs/testing.md` dari README dan `AGENTS.md`
+- [X] **Peta test**: tabel file test → apa yang diuji → jenis (unit/integration/E2E) → kebutuhan (DB? jaringan?)
+- [X] **Cara menjalankan**: per jenis (`bun test`, filter file, `bunx playwright test`), prasyarat (`docker compose up -d mysql-test`), variabel env yang relevan (`DATABASE_URL_TEST`, port `3308`)
+- [X] **Cara menulis test baru**: pola `buildApp` + `app.request`, `resetToSeed`, forging token — salin contoh dari `tests/admin-auth.test.ts`; pola Playwright dari `apps/web/e2e/`
+- [X] **Konvensi penamaan & struktur**: `tests/unit/*.test.ts` vs `tests/*.test.ts`, `*.spec.ts` untuk Playwright
+- [X] **Kontrak error**: daftar kode error (`VALIDATION`, `OUT_OF_STOCK`, dst.) + bentuk `{ error: "CODE" }` yang harus di-assert persis
+- [X] **Pemecahan masalah umum**: `ER_ACCESS_DENIED`, migrasi tidak ditemukan (jalankan dari `apps/api`), port 3308 bentrok, test flaky
+- [X] Tautkan `docs/testing.md` dari README dan `AGENTS.md`
 
 ### Definisi selesai
 
-- [ ] Mahasiswa baru bisa menjalankan & menambah test hanya dengan membaca `docs/testing.md` tanpa bertanya
-- [ ] Tidak ada informasi yang bertentangan dengan perilaku kode aktual (verifikasi setiap klaim dengan test yang berjalan)
+- [X] Mahasiswa baru bisa menjalankan & menambah test hanya dengan membaca `docs/testing.md` tanpa bertanya
+- [X] Tidak ada informasi yang bertentangan dengan perilaku kode aktual (verifikasi setiap klaim dengan test yang berjalan)
 
 ---
 
