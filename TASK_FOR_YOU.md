@@ -47,11 +47,11 @@ Konvensi: satu file per modul (`tests/unit/order-code.test.ts`, dst.), tidak bol
 
 Sudah ada 8 file (~42 test) yang memakai MySQL nyata di port `3308` via `tests/setup.ts` (`setupTestDb`, `resetToSeed`, `teardownTestDb`). Lengkapi celahnya:
 
-- [ ] `orders.ts`: kode order unik — collisi → retry (sulit dipicu alami; uji jalur `ER_DUP_ENTRY` dengan insert manual kode duplikat lalu assert retry path lewat generasi kode, atau extract helper agar bisa diuji)
-- [ ] `orders.ts`: order dari member login → `memberId` tersimpan; order guest → `memberId` null
-- [ ] `admin-products.ts`: update produk → tampil di list publik dengan nilai baru; arsip → hilang dari publik (sebagian sudah ada, pastikan menyeluruh)
-- [ ] Edge: qty `99` diterima, `100` ditolak; `productId` negatif/nol → `VALIDATION`
-- [ ] Kasus `createdAt`/`paidAt` ISO string di response
+- [X] `orders.ts`: kode order unik — collisi → retry (sulit dipicu alami; uji jalur `ER_DUP_ENTRY` dengan insert manual kode duplikat lalu assert retry path lewat generasi kode, atau extract helper agar bisa diuji)
+- [X] `orders.ts`: order dari member login → `memberId` tersimpan; order guest → `memberId` null
+- [X] `admin-products.ts`: update produk → tampil di list publik dengan nilai baru; arsip → hilang dari publik (sebagian sudah ada, pastikan menyeluruh)
+- [X] Edge: qty `99` diterima, `100` ditolak; `productId` negatif/nol → `VALIDATION`
+- [X] Kasus `createdAt`/`paidAt` ISO string di response
 
 Aturan main: **tetap pakai pola yang ada** — `buildApp({ pool, env, uploads })` + `app.request(...)`, `resetToSeed()` untuk isolasi, token dipalsukan via `adminToken`/`memberToken` + konstanta cookie. Jangan buat pola kedua.
 
