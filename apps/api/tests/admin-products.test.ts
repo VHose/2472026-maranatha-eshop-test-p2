@@ -1,5 +1,5 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
-import { setupTestDb, getTestPool, teardownTestDb } from "./setup";
+import { setupTestDb, getTestPool, teardownTestDb, type QueryRow } from "./setup";
 import { buildApp } from "../src/app";
 import { adminToken, ADMIN_COOKIE } from "../src/lib/auth";
 import { createS3Presigner, type UploadPresigner } from "../src/lib/s3";
@@ -123,7 +123,7 @@ describe("admin products CRUD", () => {
       body: JSON.stringify({ price: 88000, stock: 3, isActive: false }),
     });
     expect(res.status).toBe(200);
-    const [[row]] = await pool.query<[{ price: number; stock: number; is_active: number }[]]>(
+    const [[row]] = await pool.query<QueryRow<{ price: number; stock: number; is_active: number }>[]>(
       "SELECT price, stock, is_active FROM products WHERE id = ?",
       [id]
     );
@@ -148,42 +148,8 @@ describe("admin products CRUD", () => {
     });
     expect(res404.status).toBe(404);
   });
-});
 
-describe("POST /api/admin/uploads/presign", () => {
-  test("rejects non-whitelisted content type", async () => {
-    const app = buildApp({ pool, env, uploads: createS3Presigner(env) });
-    const res = await app.request("/api/admin/uploads/presign", {
-      method: "POST",
-      headers: { "content-type": "application/json", cookie },
-      body: JSON.stringify({ filename: "evil.html", contentType: "text/html" }),
-    });
-    expect(res.status).toBe(400);
-    const body = (await res.json()) as { error: string };
-    expect(body.error).toBe("INVALID_CONTENT_TYPE");
-  });
-
-  test("returns upload url, fields with size limit, and public url with uuid key", async () => {
-    const app = buildApp({ pool, env, uploads: createS3Presigner(env) });
-    const res = await app.request("/api/admin/uploads/presign", {
-      method: "POST",
-      headers: { "content-type": "application/json", cookie },
-      body: JSON.stringify({ filename: "kaos.png", contentType: "image/png" }),
-    });
-    expect(res.status).toBe(200);
-    const body = (await res.json()) as {
-      uploadUrl: string;
-      fields: Record<string, string>;
-      publicUrl: string;
-    };
-    expect(body.uploadUrl).toContain("localhost:9000");
-    expect(body.uploadUrl).toContain("maranatha");
-    const policy = Buffer.from(body.fields.Policy ?? "", "base64").toString();
-    expect(policy).toContain("content-length-range");
-    expect(policy).toContain("image/png");
-    expect(body.publicUrl).toMatch(/^http:\/\/localhost:9000\/maranatha\/products\/[a-f0-9-]{36}-kaos\.png$/);
-  });
-    test("update produk aktif tampil di list dan detail publik dengan nilai baru, lalu arsip menghilangkannya", async () => {
+  test("update produk aktif tampil di list dan detail publik dengan nilai baru, lalu arsip menghilangkannya", async () => {
     const app = buildApp({ pool, env, uploads: createS3Presigner(env) });
     const created = (await (
       await app.request("/api/admin/products", {
@@ -241,5 +207,40 @@ describe("POST /api/admin/uploads/presign", () => {
     };
     expect(publicAfter.items.some((p) => p.id === created.id)).toBe(false);
     expect((await app.request(`/api/products/${created.id}`)).status).toBe(404);
+  });
+});
+
+describe("POST /api/admin/uploads/presign", () => {
+  test("rejects non-whitelisted content type", async () => {
+    const app = buildApp({ pool, env, uploads: createS3Presigner(env) });
+    const res = await app.request("/api/admin/uploads/presign", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ filename: "evil.html", contentType: "text/html" }),
+    });
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toBe("INVALID_CONTENT_TYPE");
+  });
+
+  test("returns upload url, fields with size limit, and public url with uuid key", async () => {
+    const app = buildApp({ pool, env, uploads: createS3Presigner(env) });
+    const res = await app.request("/api/admin/uploads/presign", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ filename: "kaos.png", contentType: "image/png" }),
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      uploadUrl: string;
+      fields: Record<string, string>;
+      publicUrl: string;
+    };
+    expect(body.uploadUrl).toContain("localhost:9000");
+    expect(body.uploadUrl).toContain("maranatha");
+    const policy = Buffer.from(body.fields.Policy ?? "", "base64").toString();
+    expect(policy).toContain("content-length-range");
+    expect(policy).toContain("image/png");
+    expect(body.publicUrl).toMatch(/^http:\/\/localhost:9000\/maranatha\/products\/[a-f0-9-]{36}-kaos\.png$/);
   });
 });

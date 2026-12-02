@@ -1,7 +1,7 @@
 import { describe, test, expect, beforeAll, afterAll } from "bun:test";
 import type { Pool } from "mysql2/promise";
 import { createPool } from "mysql2/promise";
-import { setupTestDb, getTestPool, teardownTestDb, resetToSeed } from "./setup";
+import { setupTestDb, getTestPool, teardownTestDb, resetToSeed, type QueryRow } from "./setup";
 import { buildApp } from "../src/app";
 import { memberToken, MEMBER_COOKIE } from "../src/lib/member-session";
 import type { Env } from "../src/env";
@@ -32,7 +32,7 @@ const env: Env = {
   awsSecretAccessKey: "test",
 };
 
-type ProductRow = { id: number; name: string; price: number; stock: number; is_active: number };
+type ProductRow = QueryRow<{ id: number; name: string; price: number; stock: number; is_active: number }>;
 
 async function getProducts(): Promise<ProductRow[]> {
   const [rows] = await pool.query<ProductRow[]>(
@@ -63,7 +63,7 @@ describe("POST /api/orders", () => {
     expect(res.status).toBe(201);
     const { code } = (await res.json()) as { code: string };
 
-    const [rows] = await pool.query<{ id: number; member_id: number | null }[]>(
+    const [rows] = await pool.query<QueryRow<{ id: number; member_id: number | null }>[]>(
       "SELECT id, member_id FROM orders WHERE code = ?",
       [code]
     );
@@ -241,7 +241,7 @@ describe("POST /api/orders", () => {
       }),
     });
     expect(res.status).toBe(201);
-    const [rows] = await pool.query<{ member_id: number | null }[]>(
+    const [rows] = await pool.query<QueryRow<{ member_id: number | null }>[]>(
       "SELECT member_id FROM orders ORDER BY id DESC LIMIT 1"
     );
     expect(rows[0]!.member_id).toBe(demoId);
