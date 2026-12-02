@@ -34,12 +34,12 @@ Piramida testing: banyak **unit test** (cepat, isolasi penuh), sedang **integrat
 
 Target: kode yang **tidak butuh database**. Saat ini semuanya belum punya test unit:
 
-- [ ] `src/lib/order-code.ts` — format `ORD-` + 8 karakter, tanpa `I/O/0/1`, deterministik-nya tidak bisa diuji (pakai `crypto`), jadi uji bentuk & alphabet via regex + loop banyak sampel
-- [ ] `src/lib/auth.ts` — `adminToken` stabil untuk secret sama, beda untuk secret beda; `adminPasswordMatches` benar/salah, resisten terhadap length mismatch
-- [ ] `src/lib/member-session.ts` — `memberToken(secret, id)` konsisten; `memberIdFromCookie` mengembalikan id yang benar / `null` untuk cookie salah
-- [ ] `src/lib/s3.ts` — `createS3Presigner` via mock/manual: tolak content-type bukan gambar (`INVALID_CONTENT_TYPE`), key berbentuk `products/<uuid>-<nama>`
-- [ ] `src/env.ts` — env lengkap → objek `Env` valid; ada yang hilang → throw `env <KEY> is required`
-- [ ] `packages/shared` — `createOrderSchema`: email invalid, qty > 99, address < 10 karakter, field harga dari client ikut di-strip
+- [X] `src/lib/order-code.ts` — format `ORD-` + 8 karakter, tanpa `I/O/0/1`, deterministik-nya tidak bisa diuji (pakai `crypto`), jadi uji bentuk & alphabet via regex + loop banyak sampel
+- [X] `src/lib/auth.ts` — `adminToken` stabil untuk secret sama, beda untuk secret beda; `adminPasswordMatches` benar/salah, resisten terhadap length mismatch
+- [X] `src/lib/member-session.ts` — `memberToken(secret, id)` konsisten; `memberIdFromCookie` mengembalikan id yang benar / `null` untuk cookie salah
+- [X] `src/lib/s3.ts` — `createS3Presigner` via mock/manual: tolak content-type bukan gambar (`INVALID_CONTENT_TYPE`), key berbentuk `products/<uuid>-<nama>`
+- [X] `src/env.ts` — env lengkap → objek `Env` valid; ada yang hilang → throw `env <KEY> is required`
+- [X] `packages/shared` — `createOrderSchema`: email invalid, qty > 99, address < 10 karakter, field harga dari client ikut di-strip
 
 Konvensi: satu file per modul (`tests/unit/order-code.test.ts`, dst.), tidak boleh menyentuh DB atau jaringan; jangan impor `src/index.ts` (butuh env).
 
