@@ -94,7 +94,7 @@
 							<p class="text-sm text-neutral-600">{order.customerName} · {order.customerEmail}</p>
 							<p class="text-sm text-neutral-500">{order.shippingAddress}</p>
 							<p class="mt-1 text-sm">
-								{#each order.items as item (item.productName)}
+								{#each order.items ?? [] as item (item.productName)}
 									<span class="mr-2">{item.productName} × {item.qty}</span>
 								{/each}
 							</p>
